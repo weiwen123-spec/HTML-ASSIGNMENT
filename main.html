@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laundry Management System</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+header {
+    background: #087eaf;
+    color: white;
+    padding: 20px;
+    font-size: 23px;
+    font-weight: bold;
+}
+nav {
+    background: white;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+nav button {
+    border: none;
+    padding: 12px 18px;
+    background: #e0f2fe;
+    color: #0369a1;
+    border-radius: 6px;
+    cursor: pointer;
+}
+nav button:hover, nav button.active {
+    background: #087eaf;
+    color: white;
+}
+.container {
+    padding: 25px;
+}
+.section {
+    display: none;
+}
+.section.active {
+    display: block;
+}
+h2 {
+    margin-bottom: 20px;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+.card h3 {
+    color: #64748b;
+    font-size: 14px;
+}
+.card p {
+    font-size: 27px;
+    font-weight: bold;
+    margin-top: 12px;
+    color: #087eaf;
+}
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+input, select {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+.primary {
+    background: #087eaf;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.danger {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+th {
+    background: #e0f2fe;
+}
+.status {
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+}
+.small {
+    max-width: 220px;
+}
+@media(max-width:600px) {
+    .container {padding: 12px;}
+}
+</style>
+</head>
+<body>
+
+<header>🧺 Laundry Management System</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('orders',this)">Orders</button>
+<button onclick="showPage('customers',this)">Customers</button>
+<button onclick="showPage('services',this)">Services</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card">
+<h3>Total Orders</h3>
+<p id="totalOrders">0</p>
+</div>
+<div class="card">
+<h3>Total Customers</h3>
+<p id="totalCustomers">0</p>
+</div>
+<div class="card">
+<h3>Pending Orders</h3>
+<p id="pendingOrders">0</p>
+</div>
+<div class="card">
+<h3>Total Revenue</h3>
+<p id="revenue">RM 0.00</p>
+</div>
+</div>
+
+<div class="panel">
+<h3>Recent Laundry Orders</h3><br>
+<table>
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Customer</th>
+<th>Service</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="recentOrders"></tbody>
+</table>
+</div>
+</div>
+
+<!-- ORDERS -->
+<div id="orders" class="section">
+<h2>Laundry Orders</h2>
+
+<div class="panel">
+<h3>Create New Order</h3>
+<form id="orderForm">
+<label>Customer Name</label>
+<select id="orderCustomer" required></select>
+
+<label>Service</label>
+<select id="orderService" required>
+<option value="">Select Service</option>
+<option value="Washing">Washing</option>
+<option value="Dry Cleaning">Dry Cleaning</option>
+<option value="Ironing">Ironing</option>
+<option value="Wash & Fold">Wash & Fold</option>
+</select>
+
+<label>Weight (KG)</label>
+<input type="number" id="weight" min="0.1" step="0.1" required>
+
+<label>Price (RM per KG)</label>
+<input type="number" id="price" min="0" step="0.01" required>
+
+<label>Payment Status</label>
+<select id="payment">
+<option>Unpaid</option>
+<option>Paid</option>
+</select>
+
+<button class="primary" type="submit">Create Order</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>All Orders</h3><br>
+<input class="small" id="searchOrder" placeholder="Search order or customer..." oninput="renderOrders()">
+<table>
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Customer</th>
+<th>Service</th>
+<th>Weight</th>
+<th>Amount</th>
+<th>Payment</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="ordersTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- CUSTOMERS -->
+<div id="customers" class="section">
+<h2>Customer Management</h2>
+<div class="panel">
+<h3>Add Customer</h3>
+<form id="customerForm">
+<label>Customer Name</label>
+<input id="customerName" required>
+<label>Phone Number</label>
+<input id="customerPhone" required>
+<label>Address</label>
+<input id="customerAddress">
+<button class="primary" type="submit">Add Customer</button>
+</form>
+</div>
+<div class="panel">
+<h3>Customer List</h3><br>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Phone</th>
+<th>Address</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="customersTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- SERVICES -->
+<div id="services" class="section">
+<h2>Laundry Services & Pricing</h2>
+<div class="panel">
+<table>
+<thead>
+<tr><th>Service</th><th>Price per KG</th></tr>
+</thead>
+<tbody>
+<tr><td>Washing</td><td>RM 5.00</td></tr>
+<tr><td>Dry Cleaning</td><td>RM 12.00</td></tr>
+<tr><td>Ironing</td><td>RM 4.00</td></tr>
+<tr><td>Wash & Fold</td><td>RM 7.00</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+let customers = JSON.parse(localStorage.getItem("customers") || "[]");
+let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+const servicePrices = {
+    "Washing": 5,
+    "Dry Cleaning": 12,
+    "Ironing": 4,
+    "Wash & Fold": 7
+};
+
+function saveData() {
+    localStorage.setItem("customers",JSON.stringify(customers));
+    localStorage.setItem("orders",JSON.stringify(orders));
+}
+
+function showPage(page,button) {
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+}
+
+document.getElementById("orderService").addEventListener("change",function(){
+    document.getElementById("price").value = servicePrices[this.value] || "";
+});
+
+document.getElementById("customerForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    customers.push({
+        id: Date.now(),
+        name: document.getElementById("customerName").value,
+        phone: document.getElementById("customerPhone").value,
+        address: document.getElementById("customerAddress").value
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Customer added successfully!");
+});
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    const customerId = Number(document.getElementById("orderCustomer").value);
+    const customer = customers.find(c=>c.id===customerId);
+
+    if(!customer) {
+        alert("Please add and select a customer first.");
+        return;
+    }
+
+    const weight = Number(document.getElementById("weight").value);
+    const price = Number(document.getElementById("price").value);
+
+    if(weight <= 0 || price < 0) {
+        alert("Please enter valid weight and price.");
+        return;
+    }
+
+    orders.push({
+        id: orders.length ? Math.max(...orders.map(o=>o.id))+1 : 1001,
+        customerId,
+        customer: customer.name,
+        service: document.getElementById("orderService").value,
+        weight,
+        amount: weight*price,
+        payment: document.getElementById("payment").value,
+        status: "Pending"
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Laundry order created!");
+});
+
+function renderCustomers() {
+    document.getElementById("customersTable").innerHTML = customers.map(c=>`
+    <tr>
+    <td>${c.id}</td>
+    <td>${escapeHTML(c.name)}</td>
+    <td>${escapeHTML(c.phone)}</td>
+    <td>${escapeHTML(c.address)}</td>
+    <td><button class="danger" onclick="deleteCustomer(${c.id})">Delete</button></td>
+    </tr>`).join("");
+
+    document.getElementById("orderCustomer").innerHTML =
+    '<option value="">Select Customer</option>' +
+    customers.map(c=>`<option value="${c.id}">${escapeHTML(c.name)}</option>`).join("");
+}
+
+function renderOrders() {
+    const search = document.getElementById("searchOrder").value.toLowerCase();
+
+    const filtered = orders.filter(o=>
+        String(o.id).includes(search) ||
+        o.customer.toLowerCase().includes(search)
+    );
+
+    document.getElementById("ordersTable").innerHTML = filtered.map(o=>`
+    <tr>
+    <td>#${o.id}</td>
+    <td>${escapeHTML(o.customer)}</td>
+    <td>${escapeHTML(o.service)}</td>
+    <td>${o.weight} KG</td>
+    <td>RM ${o.amount.toFixed(2)}</td>
+    <td>
+    <select onchange="updatePayment(${o.id},this.value)">
+    ${["Unpaid","Paid"].map(p=>`<option ${o.payment===p?"selected":""}>${p}</option>`).join("")}
+    </select>
+    </td>
+    <td>
+    <select onchange="updateStatus(${o.id},this.value)">
+    ${["Pending","Washing","Drying","Ready","Completed"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+    </select>
+    </td>
+    <td><button class="danger" onclick="deleteOrder(${o.id})">Delete</button></td>
+    </tr>`).join("");
+}
+
+function updateStatus(id,status) {
+    orders.find(o=>o.id===id).status=status;
+    saveData();
+    renderAll();
+}
+
+function updatePayment(id,payment) {
+    orders.find(o=>o.id===id).payment=payment;
+    saveData();
+    renderAll();
+}
+
+function deleteCustomer(id) {
+    if(orders.some(o=>o.customerId===id)) {
+        alert("This customer has orders. Delete their orders first.");
+        return;
+    }
+    if(confirm("Delete this customer?")) {
+        customers=customers.filter(c=>c.id!==id);
+        saveData();
+        renderAll();
+    }
+}
+
+function deleteOrder(id) {
+    if(confirm("Delete this order?")) {
+        orders=orders.filter(o=>o.id!==id);
+        saveData();
+        renderAll();
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+}
+
+function renderDashboard() {
+    document.getElementById("totalOrders").innerText=orders.length;
+    document.getElementById("totalCustomers").innerText=customers.length;
+    document.getElementById("pendingOrders").innerText=
+        orders.filter(o=>o.status!=="Completed").length;
+
+    document.getElementById("revenue").innerText="RM "+
+        orders.filter(o=>o.payment==="Paid")
+        .reduce((sum,o)=>sum+o.amount,0).toFixed(2);
+
+    document.getElementById("recentOrders").innerHTML=
+        [...orders].reverse().slice(0,5).map(o=>`
+        <tr>
+        <td>#${o.id}</td>
+        <td>${escapeHTML(o.customer)}</td>
+        <td>${escapeHTML(o.service)}</td>
+        <td>RM ${o.amount.toFixed(2)}</td>
+        <td><span class="status">${escapeHTML(o.status)}</span></td>
+        </tr>`).join("");
+}
+
+function renderAll() {
+    renderCustomers();
+    renderOrders();
+    renderDashboard();
+}
+
+renderAll();
+</script>
+</body>
+</html>
